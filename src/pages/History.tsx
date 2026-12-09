@@ -42,7 +42,6 @@ import { getGlobalTransactions, deleteTransaction, deleteInstallmentPlan, delete
 import { useData } from '../lib/DataContext';
 import { useAuth } from '../lib/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { formatDisplayDate, parseLocalYYYYMMDD } from '../lib/dateUtils';
 import { PageHeader } from '../components/PageHeader';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { haptic } from '../lib/haptics';
@@ -383,15 +382,13 @@ export const History: React.FC = () => {
   const groupedTransactions = useMemo(() => {
     const groups: { [key: string]: any[] } = {};
     paginatedTransactions.forEach(t => {
-      const effectiveDate = (timeScope === 'real_only' && t.isInstallment && t.installmentNumber === 1 && t.purchaseDate)
-        ? parseLocalYYYYMMDD(t.purchaseDate)
-        : (t.date instanceof Date ? t.date : new Date(t.date));
-      const dateKey = isNaN(effectiveDate.getTime()) ? 'Fecha Desconocida' : dateGroupFormatter.format(effectiveDate);
+      const tDate = t.date instanceof Date ? t.date : new Date(t.date);
+      const dateKey = isNaN(tDate.getTime()) ? 'Fecha Desconocida' : dateGroupFormatter.format(tDate);
       if (!groups[dateKey]) groups[dateKey] = [];
       groups[dateKey].push(t);
     });
     return groups;
-  }, [paginatedTransactions, timeScope]);
+  }, [paginatedTransactions]);
 
   if (loading) {
     return (
